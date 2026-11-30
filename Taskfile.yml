@@ -81,6 +81,10 @@ vars:
       sed -e 's/(/\\(/g' -e 's/)/\\)/g' -e 's/,/\\,/g'
   ALLOWLIST:
     sh: yq 'join(",")' ./kustomize/{{.ENV}}/allowlist.yaml
+  ALLOWLIST_INTERNAL:
+    sh: |
+      file="./kustomize/{{.ENV}}/allowlist-internal.yaml"
+      if [ -f "$file" ]; then yq 'join(",")' "$file"; fi
   RDS_JDBC_URL:
     sh: kubectl get secrets rds-instance-output --namespace {{.NAMESPACE}} -o json | jq -r ".data | map_values(@base64d) | .RDS_JDBC_URL"
   DEBUG: "false"
@@ -156,6 +160,10 @@ tasks:
         export ALLOWLIST={{.ALLOWLIST}}
         yq '.metadata.annotations."nginx.ingress.kubernetes.io/whitelist-source-range" = strenv(ALLOWLIST)' -i ./patch-ingress-repository.yaml
         yq '.metadata.annotations."nginx.ingress.kubernetes.io/whitelist-source-range" = strenv(ALLOWLIST)' -i ./patch-ingress-share.yaml
+        if [ -f ./ingress-repository-internal.yaml ] && [ -n "{{.ALLOWLIST_INTERNAL}}" ]; then
+          export ALLOWLIST_INTERNAL="{{.ALLOWLIST_INTERNAL}}"
+          yq '.metadata.annotations."nginx.ingress.kubernetes.io/whitelist-source-range" = strenv(ALLOWLIST_INTERNAL)' -i ./ingress-repository-internal.yaml
+        fi
     silent: true
 
   helm_repo_add:
@@ -236,6 +244,10 @@ tasks:
     cmds:
       - yq '.metadata.annotations."nginx.ingress.kubernetes.io/whitelist-source-range" = "placeholder"' -i patch-ingress-repository.yaml
       - yq '.metadata.annotations."nginx.ingress.kubernetes.io/whitelist-source-range" = "placeholder"' -i patch-ingress-share.yaml
+      - |
+        if [ -f ./ingress-repository-internal.yaml ]; then
+          yq '.metadata.annotations."nginx.ingress.kubernetes.io/whitelist-source-range" = "placeholder"' -i ./ingress-repository-internal.yaml
+        fi
     silent: true
 
   # reindexes by id from the FROM_ID to the TO_ID
