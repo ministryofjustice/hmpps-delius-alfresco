@@ -3,6 +3,7 @@ kind: Ingress
 metadata:
   name: alfresco-content-services-alfresco-repository-internal
   annotations:
+    external-dns.alpha.kubernetes.io/aws-weight: "100"
     external-dns.alpha.kubernetes.io/set-identifier: alfresco-content-services-alfresco-repository-internal-hmpps-delius-alfresco-dev-green
     nginx.ingress.kubernetes.io/proxy-read-timeout: "200"
     nginx.ingress.kubernetes.io/proxy-send-timeout: "200"
