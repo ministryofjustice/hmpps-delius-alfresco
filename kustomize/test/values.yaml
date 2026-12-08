@@ -115,3 +115,4 @@ global:
     - https://hmpps-delius-alfresco-test.apps.live.cloud-platform.service.justice.gov.uk
     - https://share.hmpps-delius-alfresco-test.apps.live.cloud-platform.service.justice.gov.uk
     - https://alf-sfs.test.delius-core.hmpps-test.modernisation-platform.service.justice.gov.uk
+    - https://hmpps-delius-alfresco-test.internal-non-prod.cloud-platform.service.justice.gov.uk
